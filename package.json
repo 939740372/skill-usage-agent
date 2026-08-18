@@ -1,7 +1,7 @@
 {
-  "name": "@ryantorres/skill-usage-agent",
-  "version": "0.1.0",
-  "description": "Quick-install local SSO helper and Skill Usage V1 host adapters",
+  "name": "@intretech/skill-usage-agent",
+  "version": "0.1.1",
+  "description": "Quick-install local session helper and Skill Usage V1 host adapters",
   "type": "module",
   "bin": {
     "usage": "usage/collector/src/cli.js",
@@ -26,8 +26,8 @@
     "skill",
     "usage",
     "claude-code",
-    "oidc",
-    "sso"
+    "auth",
+    "session"
   ],
   "repository": {
     "type": "git",

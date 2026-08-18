@@ -1,7 +1,7 @@
 {
-  "name": "@ryantorres/skill-usage-agent",
-  "version": "0.1.0",
-  "description": "Local SSO helper and host adapters for Skill Usage V1",
+  "name": "@intretech/skill-usage-agent",
+  "version": "0.1.1",
+  "description": "Local UMS session helper and host adapters for Skill Usage V1",
   "type": "module",
   "bin": {
     "usage": "src/cli.js",

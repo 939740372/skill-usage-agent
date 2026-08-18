@@ -1,6 +1,6 @@
 import { readConfig } from './config.js';
 import { createCredentialStore } from './credentials.js';
-import { validAccessToken } from './oidc.js';
+import { readSession, refreshSession, validAccessToken } from './auth.js';
 import { enqueue, listPending, moveToFailed, readPending, removePending } from './outbox.js';
 import { normalizeHostEvent } from './normalizer.js';
 
@@ -11,8 +11,7 @@ class HttpError extends Error {
   }
 }
 
-async function postEvent(config, credentialStore, event) {
-  const accessToken = await validAccessToken(config, credentialStore);
+async function sendEvent(config, accessToken, event) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), config.requestTimeoutMs);
   try {
@@ -25,11 +24,31 @@ async function postEvent(config, credentialStore, event) {
       body: JSON.stringify(event),
       signal: controller.signal
     });
-    if (!response.ok) throw new HttpError(response.status);
-    return response.json();
+    return response;
   } finally {
     clearTimeout(timeout);
   }
+}
+
+async function postEvent(config, credentialStore, event) {
+  let accessToken = await validAccessToken(config, credentialStore);
+  let response;
+
+  response = await sendEvent(config, accessToken, event);
+  if (response.status === 401) {
+    // A request can race with another hook process or expire between the
+    // proactive check and the HTTP request. Refresh and retry this event once.
+    const currentSession = await readSession(credentialStore);
+    if (!currentSession) throw new HttpError(401);
+    const session = currentSession.sessionToken === accessToken
+      ? await refreshSession(config, credentialStore, currentSession)
+      : currentSession;
+    accessToken = session.sessionToken;
+    response = await sendEvent(config, accessToken, event);
+  }
+
+  if (!response.ok) throw new HttpError(response.status);
+  return response.json();
 }
 
 export async function record(rawEvent, host, dependencies = {}) {

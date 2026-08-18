@@ -53,4 +53,5 @@ export async function createCredentialStore() {
   }
 }
 
-export const tokenCredentialKey = 'oidc-tokens';
+export const sessionCredentialKey = 'usage-session';
+export const legacyTokenCredentialKey = 'oidc-tokens';
